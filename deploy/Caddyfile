@@ -1,0 +1,20 @@
+# Served by the canonblast-web container on the VPS.
+# Caddy gets and renews the HTTPS certificate automatically once DNS points here.
+thecanonblast.com {
+	root * /srv/site
+	encode gzip
+	file_server
+	header /videos.json Cache-Control "no-cache"
+	header /assets/* Cache-Control "public, max-age=2592000"
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	@hidden path /.git* /deploy/* /README.md
+	respond @hidden 404
+}
+
+www.thecanonblast.com {
+	redir https://thecanonblast.com{uri} permanent
+}
