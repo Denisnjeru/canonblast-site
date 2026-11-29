@@ -1,0 +1,37 @@
+# Portainer stack: paste into Stacks > Add stack > Web editor (stack name: canonblast).
+# git-sync pulls the site from GitHub every 5 minutes; Caddy serves it with automatic HTTPS.
+services:
+  git-sync:
+    image: registry.k8s.io/git-sync/git-sync:v4.4.0
+    restart: unless-stopped
+    user: "0"
+    environment:
+      GITSYNC_REPO: https://github.com/Denisnjeru/canonblast-site.git
+      GITSYNC_REF: main
+      GITSYNC_ROOT: /git
+      GITSYNC_LINK: current
+      GITSYNC_PERIOD: 300s
+    volumes:
+      - site:/git
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - git-sync
+    environment:
+      SITE_ROOT: /git/current
+    command: caddy run --config /git/current/deploy/Caddyfile --adapter caddyfile --watch
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - site:/git:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  site:
+  caddy_data:
+  caddy_config:

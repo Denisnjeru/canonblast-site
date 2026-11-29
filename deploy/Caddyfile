@@ -1,7 +1,7 @@
 # Served by the canonblast-web container on the VPS.
 # Caddy gets and renews the HTTPS certificate automatically once DNS points here.
 thecanonblast.com {
-	root * /srv/site
+	root * {$SITE_ROOT:/srv/site}
 	encode gzip
 	file_server
 	header /videos.json Cache-Control "no-cache"
